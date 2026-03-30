@@ -1,0 +1,65 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Permissions</h2>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert--error">{{ error() }}</div>
+  }
+
+  <div class="create-form">
+    <input
+      class="input"
+      placeholder="action (e.g. read)"
+      [ngModel]="newAction()"
+      (ngModelChange)="newAction.set($event)"
+    />
+    <span class="create-form__sep">:</span>
+    <input
+      class="input"
+      placeholder="resource (e.g. users)"
+      [ngModel]="newResource()"
+      (ngModelChange)="newResource.set($event)"
+    />
+    <div class="create-form__preview">
+      @if (newAction() && newResource()) {
+        <span class="perm-chip">{{ newAction() }}:{{ newResource() }}</span>
+      }
+    </div>
+    <button
+      class="btn btn--primary"
+      (click)="createPermission()"
+      [disabled]="!newAction().trim() || !newResource().trim() || creating()"
+    >
+      {{ creating() ? 'Creating...' : 'Create' }}
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading">Loading...</div>
+  } @else {
+    @for (resource of resources(); track resource) {
+      <div class="group">
+        <div class="group__header">
+          <span class="group__resource">{{ resource }}</span>
+          <span class="group__count">{{ grouped()[resource].length }}</span>
+        </div>
+        <div class="group__perms">
+          @for (perm of grouped()[resource]; track perm.id) {
+            <div class="perm-row">
+              <span class="perm-row__label">{{ perm.action }}:{{ perm.resource }}</span>
+              <span class="perm-row__id">{{ perm.id }}</span>
+              <button class="btn btn--sm btn--danger" (click)="deletePermission(perm.id)">
+                Delete
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    @if (permissions().length === 0) {
+      <div class="empty">No permissions yet. Create one above.</div>
+    }
+  }
+</div>

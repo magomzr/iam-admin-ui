@@ -1,0 +1,79 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Users</h2>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert--error">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading">Loading...</div>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr [class.table__row--selected]="selectedUser()?.id === user.id">
+              <td>{{ user.email }}</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.badge--active]="user.is_active"
+                  [class.badge--inactive]="!user.is_active"
+                >
+                  {{ user.is_active ? 'Active' : 'Inactive' }}
+                </span>
+              </td>
+              <td class="table__date">{{ user.created_at | date: 'mediumDate' }}</td>
+              <td>
+                <button class="btn btn--sm btn--ghost" (click)="selectUser(user)">
+                  Manage roles
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (selectedUser()) {
+      <div class="panel">
+        <div class="panel__header">
+          <h3 class="panel__title">{{ selectedUser()!.email }}</h3>
+          <button class="panel__close" (click)="closePanel()">✕</button>
+        </div>
+
+        <div class="panel__body">
+          <div class="assign">
+            <select
+              class="input"
+              [ngModel]="selectedRoleID()"
+              (ngModelChange)="selectedRoleID.set($event)"
+            >
+              <option value="">Select a role...</option>
+              @for (role of roles(); track role.id) {
+                <option [value]="role.id">{{ role.name }}</option>
+              }
+            </select>
+            <button
+              class="btn btn--primary"
+              (click)="assignRole()"
+              [disabled]="!selectedRoleID() || assigning()"
+            >
+              {{ assigning() ? 'Assigning...' : 'Assign' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>

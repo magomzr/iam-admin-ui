@@ -1,0 +1,109 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Roles</h2>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert--error">{{ error() }}</div>
+  }
+
+  <div class="create-form">
+    <input
+      class="input"
+      placeholder="Role name"
+      [ngModel]="newRoleName()"
+      (ngModelChange)="newRoleName.set($event)"
+    />
+    <input
+      class="input"
+      placeholder="Description (optional)"
+      [ngModel]="newRoleDescription()"
+      (ngModelChange)="newRoleDescription.set($event)"
+    />
+    <button
+      class="btn btn--primary"
+      (click)="createRole()"
+      [disabled]="!newRoleName().trim() || creating()"
+    >
+      {{ creating() ? 'Creating...' : 'Create role' }}
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="loading">Loading...</div>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (role of roles(); track role.id) {
+            <tr [class.table__row--selected]="selectedRole()?.id === role.id">
+              <td>
+                <strong>{{ role.name }}</strong>
+              </td>
+              <td class="table__muted">{{ role.description ?? '—' }}</td>
+              <td class="table__muted">{{ role.created_at | date: 'mediumDate' }}</td>
+              <td class="table__actions">
+                <button class="btn btn--sm btn--ghost" (click)="selectRole(role)">
+                  Permissions
+                </button>
+                <button class="btn btn--sm btn--danger" (click)="deleteRole(role.id)">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (selectedRole()) {
+      <div class="panel">
+        <div class="panel__header">
+          <h3 class="panel__title">{{ selectedRole()!.name }} — permissions</h3>
+          <button class="panel__close" (click)="closePanel()">✕</button>
+        </div>
+
+        <div class="panel__body">
+          <div class="assign">
+            <select
+              class="input"
+              [ngModel]="selectedPermissionID()"
+              (ngModelChange)="selectedPermissionID.set($event)"
+            >
+              <option value="">Add permission...</option>
+              @for (perm of availablePermissions(); track perm.id) {
+                <option [value]="perm.id">{{ perm.action }}:{{ perm.resource }}</option>
+              }
+            </select>
+            <button
+              class="btn btn--primary"
+              (click)="assignPermission()"
+              [disabled]="!selectedPermissionID() || assigning()"
+            >
+              {{ assigning() ? 'Adding...' : 'Add' }}
+            </button>
+          </div>
+
+          <div class="perm-list">
+            @for (perm of rolePermissions(); track perm.id) {
+              <div class="perm-chip">
+                <span>{{ perm.action }}:{{ perm.resource }}</span>
+                <button class="perm-chip__remove" (click)="revokePermission(perm.id)">✕</button>
+              </div>
+            } @empty {
+              <p class="empty">No permissions assigned yet.</p>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>
