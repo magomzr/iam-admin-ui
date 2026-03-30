@@ -26,6 +26,12 @@
   }
 }
 
+.create-form {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
 .loading {
   color: #888;
   font-size: 14px;
@@ -73,6 +79,12 @@
     color: #999;
     font-size: 13px;
   }
+
+  &__actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
 }
 
 .badge {
@@ -106,24 +118,22 @@
     background: #6366f1;
     color: #fff;
 
-    &:hover:not(:disabled) {
-      background: #4f46e5;
-    }
-
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    &:hover:not(:disabled) { background: #4f46e5; }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
   }
 
   &--ghost {
     background: transparent;
     color: #6366f1;
     border: 1px solid #e0e0e0;
+    &:hover { background: #f5f3ff; }
+  }
 
-    &:hover {
-      background: #f5f3ff;
-    }
+  &--danger {
+    background: transparent;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    &:hover { background: #fef2f2; }
   }
 
   &--sm {
@@ -132,12 +142,22 @@
   }
 }
 
+.input {
+  padding: 8px 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 14px;
+  flex: 1;
+  outline: none;
+
+  &:focus { border-color: #6366f1; }
+}
+
 .panel {
   margin-top: 24px;
   background: #fff;
   border-radius: 10px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  overflow: hidden;
 
   &__header {
     display: flex;
@@ -159,14 +179,14 @@
     color: #999;
     cursor: pointer;
     font-size: 16px;
-
-    &:hover {
-      color: #333;
-    }
+    &:hover { color: #333; }
   }
 
   &__body {
     padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
 }
 
@@ -175,15 +195,38 @@
   gap: 12px;
 }
 
-.input {
-  padding: 8px 12px;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  font-size: 14px;
-  flex: 1;
-  outline: none;
+.role-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 
-  &:focus {
-    border-color: #6366f1;
+.role-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f5f3ff;
+  border: 1px solid #e0d9ff;
+  color: #4f46e5;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+
+  &__remove {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    font-size: 11px;
+    padding: 0;
+    line-height: 1;
+
+    &:hover { color: #dc2626; }
   }
+}
+
+.empty {
+  color: #aaa;
+  font-size: 13px;
 }

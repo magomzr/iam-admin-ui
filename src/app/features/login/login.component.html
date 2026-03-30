@@ -18,6 +18,7 @@
           type="email"
           [ngModel]="email()"
           (ngModelChange)="email.set($event)"
+          name="email"
           placeholder="admin@example.com"
           autocomplete="email"
           required
@@ -31,6 +32,7 @@
           type="password"
           [ngModel]="password()"
           (ngModelChange)="password.set($event)"
+          name="password"
           placeholder="••••••••"
           autocomplete="current-password"
           required

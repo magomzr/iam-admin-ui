@@ -7,6 +7,32 @@
     <div class="alert alert--error">{{ error() }}</div>
   }
 
+  <div class="create-form">
+    <input
+      class="input"
+      placeholder="Email"
+      type="email"
+      [ngModel]="newEmail()"
+      (ngModelChange)="newEmail.set($event)"
+      name="newEmail"
+    />
+    <input
+      class="input"
+      placeholder="Password (min 8 chars)"
+      type="password"
+      [ngModel]="newPassword()"
+      (ngModelChange)="newPassword.set($event)"
+      name="newPassword"
+    />
+    <button
+      class="btn btn--primary"
+      (click)="createUser()"
+      [disabled]="!newEmail().trim() || newPassword().length < 8 || creating()"
+    >
+      {{ creating() ? 'Creating...' : 'Create user' }}
+    </button>
+  </div>
+
   @if (loading()) {
     <div class="loading">Loading...</div>
   } @else {
@@ -34,9 +60,17 @@
                 </span>
               </td>
               <td class="table__date">{{ user.created_at | date: 'mediumDate' }}</td>
-              <td>
+              <td class="table__actions">
                 <button class="btn btn--sm btn--ghost" (click)="selectUser(user)">
                   Manage roles
+                </button>
+                <button
+                  class="btn btn--sm"
+                  [class.btn--danger]="user.is_active"
+                  [class.btn--ghost]="!user.is_active"
+                  (click)="toggleActive(user)"
+                >
+                  {{ user.is_active ? 'Deactivate' : 'Activate' }}
                 </button>
               </td>
             </tr>
@@ -48,7 +82,7 @@
     @if (selectedUser()) {
       <div class="panel">
         <div class="panel__header">
-          <h3 class="panel__title">{{ selectedUser()!.email }}</h3>
+          <h3 class="panel__title">{{ selectedUser()!.email }} — roles</h3>
           <button class="panel__close" (click)="closePanel()">✕</button>
         </div>
 
@@ -58,9 +92,10 @@
               class="input"
               [ngModel]="selectedRoleID()"
               (ngModelChange)="selectedRoleID.set($event)"
+              name="selectedRoleID"
             >
               <option value="">Select a role...</option>
-              @for (role of roles(); track role.id) {
+              @for (role of availableRoles(); track role.id) {
                 <option [value]="role.id">{{ role.name }}</option>
               }
             </select>
@@ -72,6 +107,21 @@
               {{ assigning() ? 'Assigning...' : 'Assign' }}
             </button>
           </div>
+
+          @if (loadingRoles()) {
+            <div class="loading">Loading roles...</div>
+          } @else {
+            <div class="role-list">
+              @for (role of userRoles(); track role.id) {
+                <div class="role-chip">
+                  <span>{{ role.name }}</span>
+                  <button class="role-chip__remove" (click)="revokeRole(role.id)">✕</button>
+                </div>
+              } @empty {
+                <p class="empty">No roles assigned yet.</p>
+              }
+            </div>
+          }
         </div>
       </div>
     }

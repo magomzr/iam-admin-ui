@@ -35,6 +35,18 @@ export class ApiService {
     return firstValueFrom(this.http.get<User[]>(`${this.base}/admin/users`));
   }
 
+  createUser(email: string, password: string): Promise<void> {
+    return firstValueFrom(
+      this.http.post<void>(`${this.base}/admin/users`, { email, password }),
+    );
+  }
+
+  getUserRoles(userID: string): Promise<Role[]> {
+    return firstValueFrom(
+      this.http.get<Role[]>(`${this.base}/admin/users/${userID}/roles`),
+    );
+  }
+
   assignRoleToUser(userID: string, roleID: string): Promise<void> {
     return firstValueFrom(
       this.http.post<void>(`${this.base}/admin/users/${userID}/roles`, { role_id: roleID }),
@@ -44,6 +56,18 @@ export class ApiService {
   revokeRoleFromUser(userID: string, roleID: string): Promise<void> {
     return firstValueFrom(
       this.http.delete<void>(`${this.base}/admin/users/${userID}/roles/${roleID}`),
+    );
+  }
+
+  deactivateUser(userID: string): Promise<void> {
+    return firstValueFrom(
+      this.http.patch<void>(`${this.base}/admin/users/${userID}/deactivate`, {}),
+    );
+  }
+
+  activateUser(userID: string): Promise<void> {
+    return firstValueFrom(
+      this.http.patch<void>(`${this.base}/admin/users/${userID}/activate`, {}),
     );
   }
 
