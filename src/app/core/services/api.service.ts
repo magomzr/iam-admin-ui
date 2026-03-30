@@ -9,6 +9,7 @@ export interface User {
   is_active: boolean;
   created_at: string;
   updated_at: string;
+  roles: { id: string; name: string }[];
 }
 
 export interface Role {

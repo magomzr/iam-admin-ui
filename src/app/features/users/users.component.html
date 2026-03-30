@@ -41,6 +41,7 @@
         <thead>
           <tr>
             <th>Email</th>
+            <th>Roles</th>
             <th>Status</th>
             <th>Created</th>
             <th></th>
@@ -50,6 +51,15 @@
           @for (user of users(); track user.id) {
             <tr [class.table__row--selected]="selectedUser()?.id === user.id">
               <td>{{ user.email }}</td>
+              <td>
+                <div class="role-tags">
+                  @for (role of user.roles; track role.id) {
+                    <span class="role-tag">{{ role.name }}</span>
+                  } @empty {
+                    <span class="table__muted">—</span>
+                  }
+                </div>
+              </td>
               <td>
                 <span
                   class="badge"
@@ -108,20 +118,16 @@
             </button>
           </div>
 
-          @if (loadingRoles()) {
-            <div class="loading">Loading roles...</div>
-          } @else {
-            <div class="role-list">
-              @for (role of userRoles(); track role.id) {
-                <div class="role-chip">
-                  <span>{{ role.name }}</span>
-                  <button class="role-chip__remove" (click)="revokeRole(role.id)">✕</button>
-                </div>
-              } @empty {
-                <p class="empty">No roles assigned yet.</p>
-              }
-            </div>
-          }
+          <div class="role-list">
+            @for (role of selectedUser()!.roles; track role.id) {
+              <div class="role-chip">
+                <span>{{ role.name }}</span>
+                <button class="role-chip__remove" (click)="revokeRole(role.id)">✕</button>
+              </div>
+            } @empty {
+              <p class="empty">No roles assigned yet.</p>
+            }
+          </div>
         </div>
       </div>
     }

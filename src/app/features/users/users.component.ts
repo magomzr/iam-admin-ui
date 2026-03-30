@@ -25,13 +25,11 @@ export class UsersComponent implements OnInit {
 
   // Selected user panel
   selectedUser = signal<User | null>(null);
-  userRoles = signal<Role[]>([]);
   selectedRoleID = signal('');
   assigning = signal(false);
-  loadingRoles = signal(false);
 
   availableRoles = computed(() => {
-    const assigned = new Set(this.userRoles().map((r) => r.id));
+    const assigned = new Set((this.selectedUser()?.roles ?? []).map((r) => r.id));
     return this.roles().filter((r) => !assigned.has(r.id));
   });
 
@@ -68,22 +66,13 @@ export class UsersComponent implements OnInit {
     }
   }
 
-  async selectUser(user: User): Promise<void> {
+  selectUser(user: User): void {
     this.selectedUser.set(user);
     this.selectedRoleID.set('');
-    this.loadingRoles.set(true);
-    try {
-      this.userRoles.set(await this.api.getUserRoles(user.id));
-    } catch {
-      this.error.set('Failed to load user roles');
-    } finally {
-      this.loadingRoles.set(false);
-    }
   }
 
   closePanel(): void {
     this.selectedUser.set(null);
-    this.userRoles.set([]);
   }
 
   async assignRole(): Promise<void> {
@@ -95,7 +84,8 @@ export class UsersComponent implements OnInit {
     try {
       await this.api.assignRoleToUser(user.id, roleID);
       this.selectedRoleID.set('');
-      this.userRoles.set(await this.api.getUserRoles(user.id));
+      await this.load();
+      this.selectedUser.set(this.users().find((u) => u.id === user.id) ?? null);
     } catch {
       this.error.set('Failed to assign role');
     } finally {
@@ -108,7 +98,8 @@ export class UsersComponent implements OnInit {
     if (!user) return;
     try {
       await this.api.revokeRoleFromUser(user.id, roleID);
-      this.userRoles.set(await this.api.getUserRoles(user.id));
+      await this.load();
+      this.selectedUser.set(this.users().find((u) => u.id === user.id) ?? null);
     } catch {
       this.error.set('Failed to revoke role');
     }
